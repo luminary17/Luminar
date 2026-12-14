@@ -13,12 +13,12 @@
 .onboarding-name-field input { width: 100%; min-height: 56px; border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; background: var(--surface); color: var(--text); font: inherit; }
 .onboarding-main form > header .mascot-read { margin-top: 12px; }
 .voice-briefing-mascot { width: 150px; height: 145px; margin-bottom: 16px; }
-.voice-dome { background: radial-gradient(ellipse at 50% 65%, #6b543b 0%, #263442 52%, #102033 100%); }
+.voice-dome { background: radial-gradient(ellipse at 50% 65%, var(--accent-soft) 0%, var(--surface) 52%, var(--bg) 100%); }
 .voice-dome::before, .voice-dome::after { display: none; }
 .voice-logo-shell { width: min(92%, 460px); aspect-ratio: 1.1; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; }
 .voice-logo-shell img { width: 100%; height: 100%; object-fit: contain; }
 .voice-sound-bars { bottom: 18px; }
-.voice-sound-bars i { background: #e8ba74; }
+.voice-sound-bars i { background: var(--accent); }
 #speaking-ai-page.is-speaking .voice-logo-shell { animation: mascotTalk 1s ease-in-out infinite alternate; }
 .voice-complete-mark { width: 120px; height: 120px; background: none; border: 0; }
 .voice-complete-mark img { width: 100%; height: 100%; object-fit: contain; }
@@ -38,4 +38,54 @@
 }
 @media (prefers-reduced-motion: reduce) {
   #speaking-ai-page.is-speaking .voice-logo-shell, .is-reading .quote-mascot, .is-reading .onboarding-mascot { animation: none; }
+}
+
+/* Cupol: a transparent, theme-aware recreation of the supplied glowing orb. */
+:where(.cupol) {
+  --cupol-color: var(--accent, #e7bd61);
+  display: block; position: relative; isolation: isolate; flex-shrink: 0;
+  width: 100%; aspect-ratio: 1; color: var(--cupol-color);
+  pointer-events: none;
+}
+.cupol-core {
+  position: absolute; inset: 21%; border-radius: 50%;
+  background: radial-gradient(circle at 32% 25%, #fffbe8 0%, color-mix(in srgb, currentColor 55%, white) 9%, transparent 38%),
+    radial-gradient(circle at 50% 48%, color-mix(in srgb, currentColor 30%, transparent) 36%, currentColor 70%, #fff9dc 76%, transparent 79%);
+  border: 1px solid color-mix(in srgb, currentColor 60%, white);
+  box-shadow: inset 0 0 14px currentColor, 0 0 18px color-mix(in srgb, currentColor 60%, transparent), 0 0 48px color-mix(in srgb, currentColor 24%, transparent);
+  animation: cupol-breathe 5s ease-in-out infinite;
+}
+.cupol-orbit {
+  position: absolute; inset: 34% 8%; border: 1px solid color-mix(in srgb, currentColor 75%, white);
+  border-radius: 50%; box-shadow: 0 0 5px color-mix(in srgb, currentColor 65%, transparent);
+  animation: cupol-orbit 14s linear infinite;
+}
+.cupol-orbit::after {
+  content: ''; position: absolute; top: 13%; left: 13%; width: 4%; aspect-ratio: 1;
+  border-radius: 50%; background: #fff8db; box-shadow: 0 0 8px 2px currentColor;
+}
+.cupol-orbit-one { --tilt: -24deg; }
+.cupol-orbit-two { --tilt: 62deg; inset: 30% 12%; animation-duration: 19s; animation-direction: reverse; opacity: .7; }
+.cupol-orbit-three { --tilt: 118deg; inset: 29% 15%; animation-duration: 24s; opacity: .45; }
+.cupol-sparks {
+  position: absolute; inset: 9%; border-radius: 50%; opacity: .8;
+  background: radial-gradient(circle at 15% 35%, currentColor 0 1px, transparent 2px), radial-gradient(circle at 72% 12%, currentColor 0 1px, transparent 2px), radial-gradient(circle at 82% 67%, currentColor 0 1.5px, transparent 2.5px), radial-gradient(circle at 22% 79%, currentColor 0 1px, transparent 2px), radial-gradient(circle at 58% 91%, currentColor 0 1px, transparent 2px), radial-gradient(circle at 91% 28%, currentColor 0 1px, transparent 2px), radial-gradient(circle at 39% 7%, currentColor 0 1px, transparent 2px);
+  animation: cupol-sparks 30s linear infinite;
+}
+.question-ai-orb .cupol, .mistake-analysis-orb .cupol, .home-speaking-orb .cupol,
+.voice-logo-shell .cupol, .voice-complete-mark .cupol { width: 100%; height: 100%; }
+.ielts-past-paper-card > .cupol { width: clamp(110px, 18vw, 170px); align-self: center; }
+.cupol-companion { position: fixed; z-index: 150; right: max(16px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); width: 76px; pointer-events: none; }
+.cupol-companion .cupol { filter: drop-shadow(0 2px 5px color-mix(in srgb, var(--bg, #101725) 70%, transparent)); }
+.cupol[data-state="speaking"] .cupol-core, .is-reading .cupol-core { animation-duration: 1.2s; }
+.cupol[data-state="speaking"] .cupol-orbit { animation-duration: 5s; }
+@keyframes cupol-breathe { 0%, 100% { transform: scale(.96); opacity: .85; } 50% { transform: scale(1.04); opacity: 1; } }
+@keyframes cupol-orbit { from { transform: rotate(var(--tilt)); } to { transform: rotate(calc(var(--tilt) + 360deg)); } }
+@keyframes cupol-sparks { to { transform: rotate(360deg); } }
+@media (max-width: 760px) {
+  .cupol-companion { width: 54px; right: max(8px, env(safe-area-inset-right)); bottom: max(78px, calc(env(safe-area-inset-bottom) + 64px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cupol *, .cupol { animation: none !important; }
+  .cupol-orbit { transform: rotate(var(--tilt)); }
 }

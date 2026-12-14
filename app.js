@@ -852,7 +852,7 @@ function showOnboardingStep(step) {
   $('onboarding-title').textContent = content[1];
   $('onboarding-copy').textContent = content[2];
   const guide = document.querySelector('.onboarding-mascot');
-  if (guide) guide.src = `assets/mascot/${onboardingStep === 0 ? 'welcome' : onboardingStep === 4 || onboardingStep === 5 ? 'listening' : 'speaking'}.png`;
+  if (guide) guide.dataset.state = onboardingStep === 0 ? 'welcome' : onboardingStep === 4 || onboardingStep === 5 ? 'listening' : 'speaking';
   $('onboarding-step-label').textContent = content[3];
   $('onboarding-error').textContent = '';
   document.querySelectorAll('[data-onboarding-step]').forEach((section) => { section.hidden = Number(section.dataset.onboardingStep) !== onboardingStep; });
@@ -2679,7 +2679,7 @@ function renderVoiceTranscript() {
 
 function renderVoiceState() {
   const mascot = $('voice-mascot');
-  if (mascot) mascot.src = `assets/mascot/${voiceLab.speaking ? 'speaking' : 'listening'}.png`;
+  if (mascot) mascot.dataset.state = voiceLab.speaking ? 'speaking' : 'listening';
   $('speaking-ai-page').classList.toggle('is-listening', voiceLab.listening);
   $('speaking-ai-page').classList.toggle('is-speaking', voiceLab.speaking);
   if (!voiceLab.recognition) {
