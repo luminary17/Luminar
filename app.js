@@ -2739,12 +2739,17 @@ function lockVoiceInputForExaminer() {
   renderVoiceState();
 }
 
+const EXAMINER_SPEECH_RATE = 1.18;
+const EXAMINER_AUDIO_TIMEOUT_MS = 1500;
+
 function speakBrowserVoice(text) {
   if (!('speechSynthesis' in window) || !text) return Promise.resolve();
   window.speechSynthesis.cancel();
   return new Promise((resolve) => {
     const utterance = new SpeechSynthesisUtterance(text);
-    const voices = window.speechSynthesis.getVoices();
+    const englishVoices = window.speechSynthesis.getVoices().filter((voice) => /^en[-_]/i.test(voice.lang));
+    const localVoices = englishVoices.filter((voice) => voice.localService);
+    const voices = localVoices.length ? localVoices : englishVoices;
     const preferredVoiceNames = [
       /Microsoft David Online/i,
       /Microsoft Guy Online/i,
@@ -2761,7 +2766,7 @@ function speakBrowserVoice(text) {
     voiceLab.speaking = true;
     renderVoiceState();
     utterance.lang = 'en-US';
-    utterance.rate = 1;
+    utterance.rate = EXAMINER_SPEECH_RATE;
     utterance.pitch = 0.78;
     const finish = () => {
       if (voiceLab.utterance === utterance) {
@@ -2784,17 +2789,20 @@ async function speakVoiceReply(text) {
     try {
       if (voiceLab.aiVoiceUnavailable) throw new Error('Use browser voice');
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 8000);
-      let response;
+      const timeout = setTimeout(() => controller.abort(), EXAMINER_AUDIO_TIMEOUT_MS);
+      let audioBlob;
       try {
-        response = await fetch(`${LUMINARY_AI_SERVICE_URL}/speaking/tts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }), signal: controller.signal });
+        const response = await fetch(`${LUMINARY_AI_SERVICE_URL}/speaking/tts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }), signal: controller.signal });
+        if (!response.ok) throw new Error('AI voice unavailable');
+        audioBlob = await response.blob();
       } finally { clearTimeout(timeout); }
-      if (!response.ok) throw new Error('AI voice unavailable');
-      const audioUrl = URL.createObjectURL(await response.blob());
+      if (!voiceLab.active) return;
+      const audioUrl = URL.createObjectURL(audioBlob);
       let audio;
       try {
         await new Promise((resolve, reject) => {
           audio = new Audio(audioUrl);
+          audio.playbackRate = EXAMINER_SPEECH_RATE;
           voiceLab.utterance = audio;
           voiceLab.speaking = true;
           renderVoiceState();
@@ -3012,7 +3020,8 @@ function initVoiceLab() {
     renderVoiceTranscript();
     clearTimeout(voiceLab.silenceTimer);
     const question = voiceLab.questions[voiceLab.questionIndex];
-    const silenceMilliseconds = question?.part === 2 ? 12000 : 8000;
+    const longAnswer = question?.part === 2 && !voiceLab.answeringFollowUp;
+    const silenceMilliseconds = longAnswer ? 12000 : 3500;
     voiceLab.silenceTimer = setTimeout(() => {
       if (voiceLab.listening) {
         voiceLab.finalizeAnswer = true;

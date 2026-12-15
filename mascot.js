@@ -18,8 +18,9 @@
     stop();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
-    utterance.rate = 0.92;
-    utterance.voice = window.speechSynthesis.getVoices().find(voice => /^en[-_]/i.test(voice.lang)) || null;
+    utterance.rate = 1.18;
+    const englishVoices = window.speechSynthesis.getVoices().filter(voice => /^en[-_]/i.test(voice.lang));
+    utterance.voice = englishVoices.find(voice => voice.localService) || englishVoices[0] || null;
     const entry = { button, container, utterance, label: button.textContent };
     current = entry;
     button.textContent = 'Stop reading';
